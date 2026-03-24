@@ -1,0 +1,14 @@
+{
+  "network": "sepolia",
+  "chainId": "11155111",
+  "contractAddress": "0xD8C1678AEb1B533042A953cc9f6293b82E8B79bE",
+  "deployer": "0xa73a8079A03B0ad73dF5CA363D8364c2f168B220",
+  "deployedAt": "2026-02-20T06:17:31.537Z",
+  "transactionHash": "0xa998647a63c0c31dc90e86edd31c45c36534d89c7e945268c2ce83d4cfa5ec27",
+  "gasUsed": "1960160",
+  "constants": {
+    "maxStakeAmount": "1000000000000000000000000",
+    "minSessionFee": "10000000000000000000",
+    "maxHabitReward": "100000000000000000000"
+  }
+}

@@ -91,7 +91,7 @@ function Login() {
         <FormCard>
           <LogoSection>
             <LogoIcon>✦</LogoIcon>
-            <BrandName>TriFocus</BrandName>
+            <BrandName>MindBloom</BrandName>
             <Subtitle>Welcome back</Subtitle>
           </LogoSection>
 
@@ -145,7 +145,7 @@ function Login() {
           </Divider>
           
           <SignupSection>
-            <SignupText>New to TriFocus?</SignupText>
+            <SignupText>New to MindBloom?</SignupText>
             <SignupLink to="/register">Create an account</SignupLink>
           </SignupSection>
         </FormCard>

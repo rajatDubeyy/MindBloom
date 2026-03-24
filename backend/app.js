@@ -4,6 +4,8 @@ import cors from 'cors';
 import dotenv from 'dotenv';
 import userrouter from "./routes/user.js";
 import ipfsRoutes from "./routes/ipfsRoutes.js";
+import prescriptionRoutes from "./routes/prescriptionRoutes.js";
+import journalRoutes from "./routes/journalRoutes.js";
 
 const PORT=5000;
 const app=express();
@@ -29,5 +31,7 @@ app.get("/ping", (_req, res) => {
   });
 app.use("/api/user", userrouter);
 app.use('/api/ipfs', ipfsRoutes);
+app.use('/api/prescriptions', prescriptionRoutes);
+app.use('/api/journal', journalRoutes);
 
 export default app

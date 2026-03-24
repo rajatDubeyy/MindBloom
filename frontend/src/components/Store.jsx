@@ -11,7 +11,7 @@ const books = [
     tokens: 30,
     cover: '📘',
     description: 'An easy & proven way to build good habits & break bad ones.',
-    pdfLink: '/books/atomic-habits.pdf'
+    pdfLink: 'C:\Users\Rajat Yogesh Dubey\OneDrive\Desktop\mindbloom\sem-7-project\book1.pdf'
   },
   {
     id: 2,

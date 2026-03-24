@@ -120,7 +120,7 @@ function Home() {
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight">
               Elevate Your Mind with
               <span className="block mt-3 bg-gradient-to-r from-indigo-300 to-purple-200 bg-clip-text text-transparent">
-                Trifocus
+                MindBloom
               </span>
             </h1>
             <p className="text-lg md:text-xl text-indigo-100 max-w-3xl mx-auto leading-relaxed">
@@ -399,13 +399,13 @@ function Home() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {[
               {
-                quote: "Trifocus' biometric verification finally made me consistent with meditation. The token rewards are just icing on the cake.",
+                quote: "MindBloom' biometric verification finally made me consistent with meditation. The token rewards are just icing on the cake.",
                 name: "Dr. Sarah Chen",
                 role: "Neuroscientist",
                 avatar: "SC"
               },
               {
-                quote: "As a crypto enthusiast, I love how Trifocus merges Web3 with mental health. The data ownership model is revolutionary.",
+                quote: "As a crypto enthusiast, I love how MindBloom merges Web3 with mental health. The data ownership model is revolutionary.",
                 name: "Mark Williams",
                 role: "Blockchain Developer",
                 avatar: "MW"
@@ -448,7 +448,7 @@ function Home() {
           <div className="relative z-10 text-center max-w-3xl mx-auto">
             <h2 className="text-3xl md:text-4xl font-bold mb-6">Ready to Transform Your Mental Wellness?</h2>
             <p className="text-lg text-indigo-100 mb-8 leading-relaxed">
-              Join thousands who've improved focus, reduced stress, and built sustainable habits with Trifocus.
+              Join thousands who've improved focus, reduced stress, and built sustainable habits with MindBloom.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               {!isLoggedIn ? (
@@ -484,7 +484,7 @@ function Home() {
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
             <div>
-              <h3 className="text-xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-4">Trifocus</h3>
+              <h3 className="text-xl font-bold bg-gradient-to-r from-indigo-400 to-purple-400 bg-clip-text text-transparent mb-4">MindBloom</h3>
               <p className="text-gray-400 leading-relaxed">
                 The future of accountable mental wellness, powered by Web3 and AI.
               </p>
@@ -523,7 +523,7 @@ function Home() {
           <div className="border-t border-gray-800 pt-8">
             <div className="flex flex-col md:flex-row justify-between items-center">
               <div className="text-gray-400 text-sm mb-4 md:mb-0">
-                © 2024 Trifocus. All rights reserved.
+                © 2024 MindBloom. All rights reserved.
               </div>
               
               <div className="flex space-x-6">

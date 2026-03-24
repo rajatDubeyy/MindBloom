@@ -22,6 +22,7 @@ import { HabitBlockchainProvider } from './context/HabitBlockchainContext.jsx';
 import IPFSUploader from './components/IPFSUploader.jsx';
 import UserDashboard from './components/UserDashBoard.jsx'
 import TherapistVolunteerGenerator from './components/Prescription.jsx';
+import PatientPrescriptions from './components/PatientPrescriptions.jsx';
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
@@ -60,6 +61,7 @@ function App() {
         <Route path='/upload' element={<IPFSUploader />}></Route>
         <Route path="/usedash" element={<UserDashboard />} ></Route>
         <Route path="/generator" element={<TherapistVolunteerGenerator />}></Route>
+        <Route path="/prescriptions" element={<PatientPrescriptions />}></Route>
       </Routes>
     </BrowserRouter>
     </HabitBlockchainProvider>

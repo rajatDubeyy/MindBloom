@@ -5,9 +5,9 @@ import HabitStakingABI from '../abi/HabitStaking.json';
 
 // Contract configuration
 const CONTRACT_CONFIG = {
-  address: "0x4bEae51760C01A2C2a55BF1FBA9265E2f661c71a",
-  chainId: 17000, // Holesky testnet
-  network: "holesky",
+  address: "0x660798d625A992ABf5d4d57670f8B8382AE86211",
+  chainId: 11155111, // Holesky testnet
+  network: "sepolia",
   constants: {
     maxStakeAmount: "1000", // 1M tokens
     minSessionFee: "1", // 10 tokens

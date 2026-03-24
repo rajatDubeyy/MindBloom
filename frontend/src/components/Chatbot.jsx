@@ -6,7 +6,7 @@ const Chatbot = () => {
   const [messages, setMessages] = useState([
     {
       id: 1,
-      text: "Hello! I'm triFocus AI, your AI-powered medical assistant. How can I help you today?",
+      text: "Hello! I'm MindBloom AI, your AI-powered medical assistant. How can I help you today?",
       sender: 'bot',
       timestamp: new Date().toISOString()
     }
@@ -58,6 +58,10 @@ const Chatbot = () => {
     setIsTyping(true);
 
     try {
+      const storedUser = localStorage.getItem('user');
+      const parsedUser = storedUser ? JSON.parse(storedUser) : null;
+      const userId = parsedUser?._id || null;
+
       const response = await fetch(`${API_BASE_URL}/chat`, {
         method: 'POST',
         headers: {
@@ -65,7 +69,7 @@ const Chatbot = () => {
         },
         body: JSON.stringify({
           message: userMessage,
-          user_id: 'user-' + Date.now(),
+          user_id: userId,
           language: 'en'
         }),
       });

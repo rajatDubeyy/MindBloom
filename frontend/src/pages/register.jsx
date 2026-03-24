@@ -899,7 +899,7 @@ export default function Register() {
               <GradientText> Journey</GradientText>
             </WelcomeTitle>
             <WelcomeDescription>
-              Join thousands of users who have transformed their productivity and well-being with TriFocus
+              Join thousands of users who have transformed their productivity and well-being with MindBloom
             </WelcomeDescription>
             <BenefitsList>
               <Benefit>
@@ -925,7 +925,7 @@ export default function Register() {
         <FormCard>
           <LogoSection>
             <LogoIcon>✦</LogoIcon>
-            <BrandName>TriFocus</BrandName>
+            <BrandName>MindBloom</BrandName>
             <Subtitle>
               {currentStep === 1 ? "Create your account" : "Blockchain Setup (Optional)"}
             </Subtitle>

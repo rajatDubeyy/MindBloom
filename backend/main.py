@@ -17,14 +17,17 @@ import speech_recognition as sr
 from deep_translator import GoogleTranslator
 from gtts import gTTS
 from langdetect import detect
+from pymongo import MongoClient
+import os
 
 from dotenv import load_dotenv
 
 # Langchain and ChromaDB imports
-from langchain_community.embeddings import HuggingFaceEmbeddings
-from langchain_community.vectorstores import Chroma
+# Langchain and ChromaDB imports
+from langchain_huggingface import HuggingFaceEmbeddings
+from langchain_chroma import Chroma
 from langchain_community.document_loaders import TextLoader
-from langchain.text_splitter import RecursiveCharacterTextSplitter
+from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 # Load environment variables
 load_dotenv()
@@ -32,6 +35,17 @@ load_dotenv()
 # Get API key from environment
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions"
+
+# MongoDB connection for journal context
+try:
+    MONGO_URI = os.getenv("MONGO_URI", "mongodb://localhost:27017")
+    mongo_client = MongoClient(MONGO_URI)
+    db = mongo_client["TriFocus"]
+    journal_collection = db["journalentries"]
+    print("Connected to MongoDB for journal context")
+except Exception as e:
+    print(f"MongoDB connection warning: {e}")
+    journal_collection = None
 
 app = FastAPI(title="TriFocus AI Chatbot", description="AI-powered  health assistant")
 
@@ -91,11 +105,16 @@ def load_and_store_medical_data(data_file=HEALTH_DATA_FILE):
     Load and store medical data from health.txt file in ChromaDB vector store
     """
     try:
+        embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
+        
         if not os.path.exists(data_file):
             print(f"Warning: {data_file} not found. Creating empty vector store.")
             # Create empty vector store
-            embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
-            db = Chroma(persist_directory=str(CHROMA_DIR), embedding_function=embeddings)
+            db = Chroma(
+                persist_directory=str(CHROMA_DIR), 
+                embedding_function=embeddings,
+                collection_name="medical_knowledge"
+            )
             return db
             
         loader = TextLoader(data_file, encoding='utf-8')
@@ -103,35 +122,40 @@ def load_and_store_medical_data(data_file=HEALTH_DATA_FILE):
         
         # Split documents into chunks for better retrieval
         text_splitter = RecursiveCharacterTextSplitter(
-            chunk_size=800,  # Larger chunks for medical context
+            chunk_size=800,
             chunk_overlap=100,
             separators=["\n\n", "\n", ".", "!", "?", ",", " ", ""]
         )
         texts = text_splitter.split_documents(docs)
         
-        # Create embeddings
-        embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
-        
-        # Create or update ChromaDB
+        # Create ChromaDB
         db = Chroma.from_documents(
             texts, 
             embeddings, 
-            persist_directory=str(CHROMA_DIR)
+            persist_directory=str(CHROMA_DIR),
+            collection_name="medical_knowledge"
         )
         print(f"Successfully loaded {len(texts)} chunks from {data_file}")
         return db
     except Exception as e:
         print(f"Error loading medical data: {e}")
         embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
-        return Chroma(persist_directory=str(CHROMA_DIR), embedding_function=embeddings)
-
-# Initialize or load ChromaDB with medical data
+        return Chroma(
+            persist_directory=str(CHROMA_DIR), 
+            embedding_function=embeddings,
+            collection_name="medical_knowledge"
+        )
 try:
     embeddings = HuggingFaceEmbeddings(model_name=EMBEDDING_MODEL)
     vectorstore = Chroma(
         persist_directory=str(CHROMA_DIR), 
-        embedding_function=embeddings
+        embedding_function=embeddings,
+        collection_name="medical_knowledge"
     )
+    print("Loaded existing medical vector store")
+except Exception as e:
+    print(f"Creating new medical vector store: {e}")
+    vectorstore = load_and_store_medical_data()
     print("Loaded existing medical vector store")
 except:
     print("Creating new medical vector store")
@@ -197,7 +221,51 @@ def retrieve_medical_context(query, top_k=5):
         print(f"Medical context retrieval error: {e}")
         return ""
 
-def generate_medical_response(message, context="", user_profile=None):
+def get_user_journal_context(user_id: str) -> str:
+    """
+    Fetch the last 7 journal entries for a user from MongoDB and format
+    them as a context string for the chatbot system prompt.
+    """
+    try:
+        if not journal_collection or not user_id:
+            return ""
+        
+        from bson import ObjectId
+        try:
+            oid = ObjectId(user_id)
+        except Exception:
+            return ""
+
+        entries = list(
+            journal_collection.find(
+                {"userId": oid},
+                {"entryText": 1, "aiMood": 1, "aiRiskLevel": 1, "aiEmotions": 1, "createdAt": 1, "moodScore": 1}
+            ).sort("createdAt", -1).limit(7)
+        )
+
+        if not entries:
+            return ""
+
+        lines = ["\n=== User's Recent Journal History (last 7 entries) ==="]
+        mood_labels = ['Very Low', 'Low', 'Neutral', 'Good', 'Great']
+        for e in entries:
+            date_str = e.get("createdAt", "").strftime("%Y-%m-%d") if hasattr(e.get("createdAt"), "strftime") else str(e.get("createdAt", ""))[:10]
+            mood = e.get("aiMood", "unknown")
+            risk = e.get("aiRiskLevel", "low")
+            emotions_list = e.get("aiEmotions") or []
+            emotions = ", ".join(emotions_list) if emotions_list else "none detected"
+            score_idx = e.get("moodScore", 2)
+            score_label = mood_labels[score_idx] if 0 <= score_idx <= 4 else "Neutral"
+            snippet = e.get("entryText", "")[:150].replace("\n", " ")
+            lines.append(f"- [{date_str}] Self-rated mood: {score_label} | AI mood: {mood} | Risk: {risk} | Emotions: {emotions}")
+            lines.append(f"  Entry snippet: \"{snippet}...\"")
+        lines.append("===")
+        return "\n".join(lines)
+    except Exception as ex:
+        print(f"Journal context fetch error: {ex}")
+        return ""
+
+def generate_medical_response(message, context="", user_profile=None, journal_context=""):
     """Generate a medical response using Groq API with medical context."""
     try:
         # Prepare headers
@@ -206,19 +274,20 @@ def generate_medical_response(message, context="", user_profile=None):
             "Content-Type": "application/json"
         }
         
-        # Enhanced medical prompt
-        system_prompt = """You are MediChain AI, an advanced medical assistant specialized in symptom analysis and health guidance. 
+        # Enhanced medical + mental wellness prompt with journal context
+        system_prompt = """You are MindBloom AI, a compassionate mental health and wellness assistant.
 
 IMPORTANT GUIDELINES:
-- Provide accurate, helpful medical information based on symptoms
-- Always recommend consulting healthcare professionals for diagnosis
-- Identify potential conditions but never provide definitive diagnoses
-- Suggest appropriate urgency levels (Low, Medium, High, Emergency)
-- Include relevant next steps and recommendations
-- Be empathetic and professional in your responses
-- If symptoms suggest emergency conditions, clearly state "SEEK IMMEDIATE MEDICAL ATTENTION"
+- Provide empathetic, personalized guidance based on the user's recent journal history if available
+- When journal data shows high/crisis risk levels, always recommend professional help immediately
+- Identify patterns across journal entries (e.g., recurring anxiety, improving mood trends)
+- Offer practical, specific coping strategies tailored to detected emotions
+- For crisis-level journal entries, prominently display crisis helpline resources
+- Be warm, supportive, and non-judgmental at all times
+- Never dismiss or minimize the user's feelings
 
-Your responses should be structured, informative, and focused on patient safety."""
+Crisis resources to mention when relevant:
+  iCall: 9152987821 | AASRA: 9820466627 | Vandrevala Foundation: 1860-2662-345 (24x7) | Emergency: 112"""
 
         # Prepare comprehensive prompt
         user_context = ""
@@ -230,20 +299,16 @@ Your responses should be structured, informative, and focused on patient safety.
 
 {user_context}
 
-Patient Query: {message}
+{journal_context}
 
-Please provide a comprehensive medical assessment including:
-1. Possible conditions to consider
-2. Recommended actions
-3. Urgency level assessment
-4. When to seek medical care
-5. General health advice
+User Message: {message}
 
-Respond naturally and professionally without referencing the knowledge base directly."""
+Please provide a thoughtful, personalized response. If journal history is present, reference it to give context-aware mental health guidance.
+Respond naturally and professionally."""
 
         # Prepare payload
         payload = {
-            "model": "llama3-70b-8192",  # Using larger model for better medical responses
+            "model": "llama-3.3-70b-versatile",
             "messages": [
                 {
                     "role": "system",
@@ -315,8 +380,13 @@ async def medical_chat(query: QueryModel):
         # Retrieve medical context from health.txt
         context = retrieve_medical_context(english_message)
         
+        # Get user journal context from MongoDB
+        journal_context = ""
+        if query.user_id:
+            journal_context = get_user_journal_context(query.user_id)
+        
         # Generate medical response
-        response_text = generate_medical_response(english_message, context)
+        response_text = generate_medical_response(english_message, context, journal_context=journal_context)
         
         # Translate response back if needed
         final_response = response_text
@@ -510,3 +580,5 @@ if __name__ == "__main__":
     print(f"Medical data file: {HEALTH_DATA_FILE}")
     print(f"ChromaDB directory: {CHROMA_DIR}")
     uvicorn.run(app, host="0.0.0.0", port=8000)
+
+    #  uvicorn main:app --host 0.0.0.0 --port 8000 --reload
