@@ -132,7 +132,7 @@ Users interact with on-chain logic for:
 
 ## 🏁 Final Words  
 
-**MindBloom** turns mental health routines into an accountable, rewarding, and deeply personalized experience. With **biometric verification**, **AI support**, and **decentralized wellness logic**, users are finally in control of their own healing journey.  
+**TriFocus** turns mental health routines into an accountable, rewarding, and deeply personalized experience. With **biometric verification**, **AI support**, and **decentralized wellness logic**, users are finally in control of their own healing journey.  
 
 **Commit. Meditate. Heal. Own your wellness.**
 
