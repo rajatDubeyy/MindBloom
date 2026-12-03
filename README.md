@@ -3,10 +3,11 @@
 
 ---
 # Team Members:
-- 👩‍💼 Rajat Dubey – Team Lead, Full Stack Dev
+- 👩‍💼 Rajat Dubey – Team Lead & Full Stack Dev
+- 👩‍💼 Rahul Mourya – Co.Lead & Full Stack Dev
 - 👩‍💼 Yash Chaubey –  Full Stack Dev
 - 👩‍💼 Harsh Agre – Full Stack Dev
-- 👩‍💼 Rahul Mourya – Full Stack Dev
+
 
 
 ## 📌 Problem Statement  
